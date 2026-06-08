@@ -76,3 +76,20 @@ streamlit run app.py
 원본 `rf.pickle`은 약 160MB로 GitHub 일반 파일 제한을 초과합니다. 따라서 저장소에는
 동일 모델을 gzip으로 압축한 `models/rf.pickle.gz`를 포함했고, `app.py`에서 압축을
 해제하며 로드하도록 구성했습니다.
+
+## 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| GitHub에 `rf.pickle`을 올릴 수 없음 | 원본 모델 파일이 약 160MB로 GitHub 일반 파일 제한을 초과함 | `rf.pickle.gz`로 압축해 약 32MB로 줄이고 `gzip.open()`으로 로드 |
+| Streamlit 실행 시 모델을 찾지 못함 | 실행 위치가 달라 상대 경로가 깨짐 | `Path(__file__).resolve().parent` 기준으로 `data`, `models` 경로를 고정 |
+| Random Forest 입력 차원이 맞지 않음 | 학습 시 사용한 numeric, gender, department 인코딩 순서와 앱 입력 순서가 다름 | `num_cols`, `bin_cols`, `cat_cols`를 명시하고 같은 순서로 `StandardScaler`와 One-Hot Encoding 적용 |
+| 신규 전공 카테고리에서 인코딩 오류 가능성 | 학습 데이터에 없는 Department 값은 OneHotEncoder가 처리하지 못함 | 현재 앱은 데이터셋에 존재하는 전공만 selectbox로 노출해 미등록 카테고리 입력을 차단 |
+| 모델 성능 해석이 단순 정확도에 치우침 | 우울증 클래스 비율이 불균형해 accuracy만으로 성능을 설명하기 어려움 | confusion matrix, precision, recall, F1-score를 함께 확인하도록 학습 실험 코드를 분리 |
+
+## 향후 계획
+
+- `rf.pickle.gz` 대신 재현 가능한 학습 스크립트와 경량 모델만 유지
+- class imbalance에 대한 threshold 조정과 calibration 추가
+- 입력값 변화에 따른 위험도 민감도 시각화
+- Streamlit 화면에 모델 설명과 주요 변수 영향도를 추가
